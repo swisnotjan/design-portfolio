@@ -1,11 +1,12 @@
 # Alexander Simonovsky — Product Design Portfolio
 
-> Product designer focused on consumer and AI-powered products. Selected work, independent products, contact information and CV.
+> Product designer focused on consumer products and digital tools. Selected work, independent products, contact information and CV.
 
 ## Portfolio
 
 - [Portfolio overview](https://simonovsky.com/portfolio.md): Russian-language text version of the homepage, with selected work, independent projects and contact links.
-- [CV](https://simonovsky.com/cv.md): Current English CV.
+- [English CV](https://simonovsky.com/cv.md): English text résumé.
+- [Russian CV](https://simonovsky.com/cv-ru.md): Russian text résumé.
 
 ## Case studies
 
@@ -20,4 +21,5 @@
 - [Studypaths visual case](https://simonovsky.com/en/cases/studypaths/): Full illustrated case in English.
 - [Dreamerz visual case](https://simonovsky.com/en/cases/dreamerz/): Full illustrated case in English.
 - [paced.ai visual case](https://simonovsky.com/ru/cases/paced.ai/): Interactive visual case.
-- [CV PDF](https://simonovsky.com/alexander-simonovsky-product-designer-cv.pdf): Downloadable CV.
+- [English CV PDF](https://simonovsky.com/alexander-simonovsky-product-designer-cv.pdf): Downloadable English CV.
+- [Russian CV PDF](https://simonovsky.com/alexander-simonovsky-product-designer-cv-ru.pdf): Downloadable Russian CV.
