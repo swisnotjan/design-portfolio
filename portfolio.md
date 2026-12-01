@@ -37,5 +37,5 @@ AI-приложение для обучения, которое выросло �
 - [Почта](mailto:hi@simonovsky.com)
 - [LinkedIn](https://www.linkedin.com/in/asimonovsky)
 - [Резюме текстом](/cv-ru.md)
-- [Резюме в PDF](/alexander-simonovsky-product-designer-cv-ru.pdf)
+- [Резюме в PDF](/alexander-simonovsky-product-designer-cv-ru.pdf?v=464a42e5e89b)
 - [In English](/en/)
