@@ -16,7 +16,7 @@
   --muted: #888888;   /* secondary text + UI elements */
   --line:  #e2e2e2;   /* borders + surface fills */
 
-  --fs:     14px;    /* base font size (tweakable) */
+  --fs:     15px;    /* base font size (tweakable) */
   --col:    540px;   /* text column */
   --feed-w: 1200px;  /* case feed / page max-width */
   --hero-w: calc(var(--feed-w) * 0.85);  /* thumb + hero max-width */
@@ -142,7 +142,7 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--fs);
-  line-height: 1.68;
+  line-height: 1.5;
   font-weight: 400;
   letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
@@ -629,7 +629,7 @@ a.case:hover .case-title { color: var(--ink); }
   margin: 36px 0 10px;
 }
 .cs-p {
-  line-height: 1.68; margin: 0 0 12px;
+  line-height: 1.5; margin: 0 0 12px;
   color: color-mix(in oklab, var(--ink) 90%, var(--muted));
 }
 .cs-p strong { font-weight: 600; color: var(--ink); }
