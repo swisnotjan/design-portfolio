@@ -60,7 +60,7 @@ simonovsky.com | hi@simonovsky.com | linkedin.com/in/asimonovsky
 
 2026
 
-Спроектировал и разработал приложение для тайм-менеджмента под macOS.
+Спроектировал и разработал приложение под macOS для синхронизации между часовыми поясами.
 
 yonder.site
 
