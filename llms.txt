@@ -22,4 +22,4 @@
 - [Dreamerz visual case](https://simonovsky.com/en/cases/dreamerz/): Full illustrated case in English.
 - [paced.ai visual case](https://simonovsky.com/ru/cases/paced.ai/): Interactive visual case.
 - [English CV PDF](https://simonovsky.com/alexander-simonovsky-product-designer-cv.pdf?v=6cfe64889ea5): Downloadable English CV.
-- [Russian CV PDF](https://simonovsky.com/alexander-simonovsky-product-designer-cv-ru.pdf?v=464a42e5e89b): Downloadable Russian CV.
+- [Russian CV PDF](https://simonovsky.com/alexander-simonovsky-product-designer-cv-ru.pdf?v=129bab5fa499): Downloadable Russian CV.

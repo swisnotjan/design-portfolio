@@ -2,7 +2,7 @@
 
 Открыт к предложениям / Офис, ремоут или релокейт
 
-Продуктовый дизайнер с фокусом на consumer-продуктах и цифровых инструментах.
+Продуктовый дизайнер consumer-продуктов и цифровых инструментов.
 
 Провел редизайн AI-продукта для обучения с 150К+ пользователями. Помог запустить социальное приложение и довести его до 27К+ MAU и 70%+ Day-1 activation. Работал с командами из Великобритании и США, в том числе DMG Media, Verto, Lingopal.
 
@@ -37,5 +37,5 @@ AI-приложение для обучения, которое выросло �
 - [Почта](mailto:hi@simonovsky.com)
 - [LinkedIn](https://www.linkedin.com/in/asimonovsky)
 - [Резюме текстом](/cv-ru.md)
-- [Резюме в PDF](/alexander-simonovsky-product-designer-cv-ru.pdf?v=464a42e5e89b)
+- [Резюме в PDF](/alexander-simonovsky-product-designer-cv-ru.pdf?v=129bab5fa499)
 - [In English](/en/)
