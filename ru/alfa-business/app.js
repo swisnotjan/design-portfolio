@@ -1,6 +1,10 @@
 const steps = [...document.querySelectorAll('.steps article')];
 const links = [...document.querySelectorAll('.tabs a')];
 const tabs = document.querySelector('.tabs');
+const tabPill = document.createElement('span');
+tabPill.className = 'tab-pill';
+tabPill.setAttribute('aria-hidden', 'true');
+tabs.prepend(tabPill);
 const caption = document.querySelector('.caption');
 const captionCopy = caption.querySelector('.caption-copy');
 const hint = caption.querySelector('.scroll-hint');
@@ -207,6 +211,21 @@ function showBadge(index) {
 
 function line() { return innerHeight * .5; }
 
+function alignTabPill(link = tabs.querySelector('[aria-current]')) {
+  if (!link) return;
+  tabPill.style.width = link.offsetWidth + 'px';
+  tabPill.style.height = link.offsetHeight + 'px';
+  tabPill.style.transform = 'translate(' + link.offsetLeft + 'px,' + link.offsetTop + 'px)';
+  if (!tabPill.classList.contains('ready')) {
+    void tabPill.offsetWidth;
+    tabPill.classList.add('ready');
+  }
+}
+
+const tabLayout = new ResizeObserver(() => alignTabPill());
+tabLayout.observe(tabs);
+links.forEach(link => tabLayout.observe(link));
+
 function update(forcedIndex) {
   let index = 0;
   if (Number.isInteger(forcedIndex)) index = forcedIndex;
@@ -224,10 +243,11 @@ function update(forcedIndex) {
     }
     const entering = !link.hasAttribute('aria-current');
     link.setAttribute('aria-current', 'step');
+    if (entering) alignTabPill(link);
     link.setAttribute('aria-label', link.textContent.trim() + ', ' + (current + 1) + ' из ' + indices.length);
     if (entering && tabs.scrollWidth > tabs.clientWidth) {
       const offset = link.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
-      tabs.scrollTo({left: tabs.scrollLeft + offset - (tabs.clientWidth - link.clientWidth) / 2, behavior: 'instant'});
+      tabs.scrollTo({left: tabs.scrollLeft + offset - (tabs.clientWidth - link.clientWidth) / 2, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
     }
   }
   apply(step);
