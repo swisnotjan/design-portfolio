@@ -1,7 +1,13 @@
 const steps = [...document.querySelectorAll('.steps article')];
 const links = [...document.querySelectorAll('.tabs a')];
 const tabs = document.querySelector('.tabs');
-const caption = document.querySelector('.caption'); 
+const caption = document.querySelector('.caption');
+const captionCopy = caption.querySelector('.caption-copy');
+const hint = caption.querySelector('.scroll-hint');
+const badge = document.querySelector('.slide-count');
+const badgeNumber = badge.querySelector('span');
+const ring = badge.querySelector('g');
+let hintTimer;
 const viewer = document.querySelector('.viewer'); 
 const ruler = document.createElement('div'); 
 const captions = [...new Map(steps.map(step => [step.dataset.caption, step.firstElementChild])).values()]; 
@@ -21,7 +27,7 @@ const resizeCaptions = () => {
     max = Math.max(max, ruler.scrollHeight); 
   } 
   ruler.replaceChildren(); 
-  viewer.style.setProperty('--caption-height', (max + 5) + 'px'); 
+  viewer.style.setProperty('--caption-height', (max + 39) + 'px');
 }; 
 ruler.className = 'caption caption-ruler'; 
 ruler.setAttribute('aria-hidden', 'true'); 
@@ -51,13 +57,7 @@ let height = 0;
 
 for (const link of links) {
   const indices = steps.flatMap((step, index) => '#' + step.dataset.section === link.hash ? [index] : []);
-  const track = document.createElement('span');
-  track.className = 'tab-progress';
-  track.setAttribute('aria-hidden', 'true');
-  if (indices.length > 1) {
-    for (const index of indices) track.append(document.createElement('i'));
-  }
-  tabGroups.set(link, { indices, track });
+  tabGroups.set(link, indices);
 }
 function sourceFor(name) {
   const existing = sources.get(name);
@@ -157,11 +157,34 @@ async function apply(step, immediate = false) {
   poster.hidden = true;
   view.dataset.image = step.dataset.image;
   view.classList.toggle('is-close', step.dataset.focus !== 'all');
+  view.setAttribute('aria-label', 'Открыть слайд ' + (active + 1) + ' из ' + steps.length + ' целиком');
+  showBadge(step, active);
   if (caption.dataset.step === step.dataset.caption) return;
   caption.dataset.step = step.dataset.caption;
   const copy = step.firstElementChild.cloneNode(true);
   [...copy.children].forEach((item, index) => item.style.setProperty('--text-order', index));
-  caption.replaceChildren(copy);
+  captionCopy.replaceChildren(copy);
+}
+
+function showBadge(step, index) {
+  const link = links.find(tab => tab.hash === '#' + step.dataset.section);
+  const indices = tabGroups.get(link);
+  const current = indices.indexOf(index);
+  const unit = 100 / indices.length;
+  const length = indices.length === 1 ? 100 : unit - 3.2;
+  badgeNumber.textContent = index + 1;
+  ring.replaceChildren(...indices.map((_, segment) => {
+    const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    const attributes = {
+      cx: '26', cy: '26', r: '23', pathLength: '100',
+      'stroke-dasharray': length + ' ' + (100 - length),
+      'stroke-dashoffset': String(-segment * unit)
+    };
+    for (const [key, value] of Object.entries(attributes)) arc.setAttribute(key, value);
+    if (segment === current) arc.classList.add('current');
+    else if (segment < current) arc.classList.add('complete');
+    return arc;
+  }));
 }
 
 function line() { return innerHeight * .5; }
@@ -174,24 +197,16 @@ function update(forcedIndex) {
   active = index;
   const step = steps[index];
   for (const link of links) {
-    const {indices, track} = tabGroups.get(link);
+    const indices = tabGroups.get(link);
     const current = indices.indexOf(index);
     if (current < 0) {
       link.removeAttribute('aria-current');
       link.removeAttribute('aria-label');
-      track.remove();
       continue;
     }
     const entering = !link.hasAttribute('aria-current');
     link.setAttribute('aria-current', 'step');
-    if (indices.length > 1) {
-      link.setAttribute('aria-label', link.textContent.trim() + ', ' + (current + 1) + ' из ' + indices.length);
-      [...track.children].forEach((tick, i) => {
-        tick.toggleAttribute('data-current', i === current);
-        tick.toggleAttribute('data-complete', i < current);
-      });
-      if (!track.parentElement) link.append(track);
-    }
+    link.setAttribute('aria-label', link.textContent.trim() + ', ' + (current + 1) + ' из ' + indices.length);
     if (entering && tabs.scrollWidth > tabs.clientWidth) {
       const offset = link.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
       tabs.scrollTo({left: tabs.scrollLeft + offset - (tabs.clientWidth - link.clientWidth) / 2, behavior: 'instant'});
@@ -201,6 +216,9 @@ function update(forcedIndex) {
 }
 
 addEventListener('scroll', () => {
+  hint.classList.add('inactive');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => hint.classList.remove('inactive'), 2400);
   if (scrollFrame || readingFrame) return;
   readingFrame = requestAnimationFrame(() => { readingFrame = 0; if (!scrollFrame) update(); });
 }, {passive: true});
@@ -234,7 +252,7 @@ for (const link of links) {
   link.addEventListener('click', event => {
     event.preventDefault();
     cancelAnimationFrame(scrollFrame);
-    const index = tabGroups.get(link).indices[0];
+    const index = tabGroups.get(link)[0];
     const start = scrollY;
     const end = start + steps[index].getBoundingClientRect().top - line() + 8;
     update(index);
