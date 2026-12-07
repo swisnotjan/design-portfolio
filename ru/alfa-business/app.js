@@ -5,7 +5,7 @@ const caption = document.querySelector('.caption');
 const captionCopy = caption.querySelector('.caption-copy');
 const hint = caption.querySelector('.scroll-hint');
 const badge = document.querySelector('.slide-count');
-const badgeNumber = badge.querySelector('span');
+const badgeNumber = badge.querySelector('.slide-digits');
 const ring = badge.querySelector('g');
 let hintTimer;
 const viewer = document.querySelector('.viewer'); 
@@ -27,7 +27,7 @@ const resizeCaptions = () => {
     max = Math.max(max, ruler.scrollHeight); 
   } 
   ruler.replaceChildren(); 
-  viewer.style.setProperty('--caption-height', (max + 39) + 'px');
+  viewer.style.setProperty('--caption-height', (max + hint.offsetHeight + parseFloat(getComputedStyle(hint).marginTop) + 5) + 'px');
 }; 
 ruler.className = 'caption caption-ruler'; 
 ruler.setAttribute('aria-hidden', 'true'); 
@@ -157,8 +157,8 @@ async function apply(step, immediate = false) {
   poster.hidden = true;
   view.dataset.image = step.dataset.image;
   view.classList.toggle('is-close', step.dataset.focus !== 'all');
-  view.setAttribute('aria-label', 'Открыть слайд ' + (active + 1) + ' из ' + steps.length + ' целиком');
-  showBadge(step, active);
+  view.setAttribute('aria-label', 'Макет Альфа-Бизнеса, слайд ' + (active + 1) + ' из ' + steps.length);
+  showBadge(active);
   if (caption.dataset.step === step.dataset.caption) return;
   caption.dataset.step = step.dataset.caption;
   const copy = step.firstElementChild.cloneNode(true);
@@ -166,25 +166,43 @@ async function apply(step, immediate = false) {
   captionCopy.replaceChildren(copy);
 }
 
-function showBadge(step, index) {
-  const link = links.find(tab => tab.hash === '#' + step.dataset.section);
-  const indices = tabGroups.get(link);
-  const current = indices.indexOf(index);
-  const unit = 100 / indices.length;
-  const length = indices.length === 1 ? 100 : unit - 3.2;
-  badgeNumber.textContent = index + 1;
-  ring.replaceChildren(...indices.map((_, segment) => {
-    const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    const attributes = {
-      cx: '26', cy: '26', r: '23', pathLength: '100',
-      'stroke-dasharray': length + ' ' + (100 - length),
-      'stroke-dashoffset': String(-segment * unit)
-    };
-    for (const [key, value] of Object.entries(attributes)) arc.setAttribute(key, value);
-    if (segment === current) arc.classList.add('current');
-    else if (segment < current) arc.classList.add('complete');
-    return arc;
-  }));
+const unit = 100 / steps.length;
+const arcs = steps.map((_, index) => {
+  const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  const length = unit - 2.5;
+  for (const [attribute, value] of Object.entries({
+    cx: 26, cy: 26, r: 23, pathLength: 100,
+    'stroke-dasharray': length + ' ' + (100 - length),
+    'stroke-dashoffset': -index * unit
+  })) arc.setAttribute(attribute, value);
+  ring.append(arc);
+  return arc;
+});
+
+function showBadge(index) {
+  arcs.forEach((arc, i) => {
+    arc.classList.toggle('current', i === index);
+    arc.classList.toggle('complete', i < index);
+  });
+  const previous = badgeNumber.lastElementChild;
+  const number = String(index + 1);
+  if (previous.textContent === number) return;
+  const next = document.createElement('b');
+  next.textContent = number;
+  const from = getComputedStyle(previous);
+  const opacity = from.opacity;
+  const transform = from.transform;
+  for (const animation of previous.getAnimations()) animation.cancel();
+  badgeNumber.replaceChildren(previous, next);
+  if (reducedMotion.matches) {
+    previous.remove();
+    return;
+  }
+  const direction = index + 1 > Number(previous.textContent) ? 1 : -1;
+  const timing = {duration: 270, easing: 'cubic-bezier(.24,.68,.2,1)', fill: 'both'};
+  const exit = previous.animate([{opacity, transform}, {opacity:0, transform:'translateY(' + (-5 * direction) + 'px)'}], timing);
+  next.animate([{opacity:0, transform:'translateY(' + (5 * direction) + 'px)'}, {opacity:1, transform:'none'}], timing);
+  exit.finished.then(() => previous.remove(), () => {});
 }
 
 function line() { return innerHeight * .5; }
@@ -299,14 +317,3 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
     }
   }
 }
-
-const modal = document.querySelector('dialog');
-for (const button of document.querySelectorAll('.zoom')) {
-  button.addEventListener('click', () => {
-    modal.querySelector('img').src = 'media/' + button.dataset.image + '.webp';
-    modal.showModal();
-    modal.querySelector('.modal-scroll').scrollTo(0, 0);
-  });
-}
-modal.querySelector('.close').addEventListener('click', () => modal.close());
-modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
