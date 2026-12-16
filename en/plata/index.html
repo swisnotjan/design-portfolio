@@ -4511,13 +4511,14 @@ three/build/three.module.js:
 setTimeout(()=>{if(!shown)reveal()},10000)}catch(e){console.warn(e);stage.className='fallback';setTimeout(reveal,low?0:1150)}
 </script><details><summary aria-label="Настроить лучи" title="Настроить лучи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></summary>
 <form><strong>Световые лучи</strong>
-<label>Левый свет<input type="color" name="cold" value="#89baff"></label>
-<label>Правый свет<input type="color" name="warm" value="#ff8645"></label>
-<label>Ширина<input name="spread" type="range" min="0.5" max="6" step=".05" value="3.1"></label>
-<label>Мягкость<input name="soft" type="range" min="0" max="1" step=".01" value=".72"></label>
-<label>Яркость<input name="power" type="range" min="0" max="2.5" step=".01" value=".92"></label>
+<label>Левый свет<input type="color" name="cold" value="#385bad"></label>
+<label>Правый свет<input type="color" name="warm" value="#133d90"></label>
+<label>Ширина<input name="spread" type="range" min="0.5" max="6" step=".05" value="3.2"></label>
+<label>Мягкость<input name="soft" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Яркость<input name="power" type="range" min="0" max="2.5" step=".01" value=".72"></label>
 <input type="reset" value="Сбросить"></form></details>
 <iframe title="Plata presentation" inert></iframe><canvas id="tide"></canvas>
+
 <script>(()=>{
 const c=document.querySelector('#light'),gl=c.getContext('webgl',{alpha:false,antialias:false})
 if(!gl)return
@@ -4570,10 +4571,10 @@ for(let el of form.elements)if(el.name){
  if(el.type==='color')gl.uniform3fv(gl.getUniformLocation(program,el.name),el.value.slice(1).match(/../g).map(x=>parseInt(x,16)/255))
  else u(el.name,+el.value)
 }
-try{localStorage.setItem('plata-rays-v1',JSON.stringify(vals))}catch{}
+try{localStorage.setItem('plata-rays-blue-v2',JSON.stringify(vals))}catch{}
 paint(performance.now())
 }
-try{for(let [k,v] of Object.entries(JSON.parse(localStorage.getItem('plata-rays-v1')||'{}')))form.elements[k].value=v}catch{}
+try{for(let [k,v] of Object.entries(JSON.parse(localStorage.getItem('plata-rays-blue-v2')||'{}')))form.elements[k].value=v}catch{}
 form.oninput=update;form.onreset=()=>setTimeout(update);update()
 function size(){let s=Math.min(1,1200/Math.max(innerWidth,innerHeight));c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);u('aspect',innerWidth/innerHeight);u('center',(stage.getBoundingClientRect().top+scrollY+stage.clientHeight/2)/innerHeight);paint(performance.now())}
 size();addEventListener('resize',size);document.fonts.ready.then(size)
@@ -4581,6 +4582,7 @@ let prev=-100
 function loop(now){if(window.finished){requestAnimationFrame(loop);return;}if(now-prev>=40&&!document.hidden){paint(now);prev=now}requestAnimationFrame(loop)}
 if(!low)requestAnimationFrame(loop)
 })()
+
 ;
 const frame=document.querySelector('iframe'),cta=document.querySelector('.cta'),panel=document.querySelector('details')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.open=false})
